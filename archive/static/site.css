@@ -27,8 +27,6 @@ a:hover,.back,.rows a:hover b{color:#b5330f}
 .electron:active{cursor:grabbing}
 .electron::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100%,44px);aspect-ratio:1;border-radius:50%}
 .electron:enabled:hover{box-shadow:0 0 0 4px #ea471a30}
-.moon::after{content:"↔  Trascina per ruotare";position:absolute;top:111%;left:50%;transform:translateX(-50%);white-space:nowrap;font:500 13px DM,sans-serif;color:var(--ink);background:var(--paper);padding:3px 9px}
-.moon:active::after{visibility:hidden}
 h1,h2,h3,b{font:520 1em/1 News,Georgia,serif;letter-spacing:-.036em;margin:0;text-wrap:balance}
 .intro h1{font-size:clamp(60px,8.45vw,116px);line-height:.9;letter-spacing:-.04em}
 h1 em{color:var(--red);font-style:normal}
