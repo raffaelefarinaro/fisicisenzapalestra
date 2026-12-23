@@ -20,7 +20,7 @@ The featured images come from the original articles. The stippled Moon uses [thr
 
 ## Migration notes
 
-The original export can be inspected at commit `5059479`. The archive retains the text of all 173 articles. Of 558 inline image placements, seven redundant duplicates were omitted, 483 are shown and 68 are marked as unavailable. Preserve those notices until a replacement has been verified. References to unavailable sites retain their citation text; the original URL is in the title attribute where available.
+The original export can be inspected at commit `5059479`. All 173 articles remain. Of 558 inline image placements, 483 are shown. Seven duplicates and 68 unavailable placements were omitted. Dead and blocked references are plain text where the citation remains useful.
 
 Recovered illustrations in `media/restored/`:
 

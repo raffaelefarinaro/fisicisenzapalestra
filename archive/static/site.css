@@ -59,8 +59,6 @@ article h1{font-size:clamp(42px,5.2vw,76px);margin:26px 0 16px}
 .cover{display:block;width:100%;max-height:420px;object-fit:cover;margin:32px auto}
 .body{max-width:675px;margin:40px auto;font:21px/1.65 Georgia,serif;overflow-wrap:anywhere}
 .body a{text-decoration:underline;color:#a83211}
-.body .missing,.body .lost{color:#595a51;font:italic 16px/1.5 Georgia,serif;text-transform:none;letter-spacing:normal}
-.body .lost{font:inherit;text-decoration:underline dotted;cursor:help}
 .body img{max-width:100%;height:auto;display:block;margin:auto}
 figure{margin:2em 0}
 figcaption{font:15px/1.5 DM}

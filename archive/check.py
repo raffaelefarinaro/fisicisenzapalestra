@@ -28,6 +28,8 @@ def validate(root, files):
                 errors.append(f'{route}: incomplete article')
             if soup.select_one('.body a[href="index.html#archivio"],.body script,.body iframe'):
                 errors.append(f'{route}: unresolved reference or embedded script')
+            if soup.select_one('.body .lost,.body .missing') or '[Contenuto originale non disponibile]' in html:
+                errors.append(f'{route}: unavailable content placeholder')
         for tag in soup.select('a, [src], link[href]'):
             raw = tag.get('src', tag.get('href','')).strip()
             target = urlsplit(raw)
