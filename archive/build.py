@@ -85,7 +85,6 @@ def clean(entry):
             node['src'],node['loading'] = path,'lazy'
     return entry.decode_contents()
 
-logo = link('https://'+domain+'/media/website/bitmap.png')
 atom = link('https://'+domain+'/media/website/login.png')
 icons = f'<link rel="icon" type="image/png" sizes="300x300" href="/{atom}"><link rel="apple-touch-icon" href="/{atom}">'
 def page(name,title,main):
@@ -93,9 +92,10 @@ def page(name,title,main):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 {icons}
 <title>{title} · Fisici Senza Palestra</title><link rel="stylesheet" href="static/site.css">
-<body><header><a class="brand" href="index.html"><img src="{logo}" alt="Fisici Senza Palestra" width="300" height="86"></a>
+<body><header>
 <nav><a href="index.html#archivio">Archivio</a><a href="about.html">Il progetto</a>
-<a class="random" aria-label="Articolo a caso" title="Articolo a caso" href="index.html#archivio"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q3 0 5-4m4-5q2-3 4-3h3m-3-3 3 3-3 3"/></svg><span>A caso</span></a></nav></header>
+<a class="random" aria-label="Articolo a caso" title="Articolo a caso" href="index.html#archivio"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q3 0 5-4m4-5q2-3 4-3h3m-3-3 3 3-3 3"/></svg><span>A caso</span></a></nav>
+<a class="brand" href="index.html" aria-label="FSP – Fisici Senza Palestra"><img src="{atom}" alt="" width="300" height="300">FSP</a></header>
 <main>{main}</main><footer>Fisici Senza Palestra · Archivio gratuito<a href="index.html#archivio">Tutti gli articoli ↑</a></footer>
 <script src="static/random.js"></script></body></html>''')
 
