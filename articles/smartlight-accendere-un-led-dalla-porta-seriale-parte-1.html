@@ -1,0 +1,62 @@
+<p>Con questo articolo cominciamo un percorso che ci porterà alla scrittura di un semplice <strong>sistema </strong>(in quanto useremo un programma che da computer comunicherà con Arduino) per gestire un led tramite la porta seriale.</p>
+<p>Battezziamo il programma come <strong>SmartLight</strong> (maccheronicamente <em>luce intelligente</em>) in quanto interagirà con l'ambiente tramite una fotoresistenza (<a href="https://it.wikipedia.org/wiki/Fotoresistenza">per chi non sapesse di cosa stiamo parlando, Wikipedia insegna</a>).</p>
+<p>In questo primo articolo vedremo come creare il circuito e come interfacciarci con Arduino tramite la porta seriale.</p>
+<h2>Lo sketch</h2><p>L'intestazione dello sketch è molto semplice. Dobbiamo specificare innanzitutto la posizione del LED, poi alcune costanti per riconoscere il segnale che invieremo tramite la porta seriale, ed infine delle variabili FLAG per constatare lo stato di alcuni procedimenti che chiariremo a breve.</p>
+<pre><code>int ledPin = 12; 
+int letto;
+
+const int acceso = 'a';
+const int spento = 's';
+const int crepuscolare = 'c';
+
+int luce;
+int stato;</code></pre><p>Nel <em>setup</em> dobbiamo invece impostare il pin in uscita del LED ed inizializzare la porta seriale, ovvero il ponte che permetterà la comunicazione tra il computer e l'Arduino. La terza funzione è un semplice esempio di come sia possibile far "scrivere" ad Arduino qualcosa dalla porta seriale.</p>
+<pre>void setup() {
+
+pinMode(ledPin, OUTPUT);
+Serial.begin(9600);
+Serial.println("Devi aprirmi per potermi usare, bravo!");
+
+}</pre><p>Arriviamo finalmente al corpo del programma. Facciamo allora un piccolo brain storming.</p>
+<p><em>Cosa deve fare questo programma? </em><br/>Deve leggere un dato (che passeremo come numero) e reagire di conseguenza. Utilizzeremo quindi uno <em>switch</em>.</p>
+<p><em>Come posso leggere dei dati in entrata?</em><br/>C'è una funzione apposta, <strong>Serial.read()</strong>.</p>
+<p>Bhè, ma allora è tutto super semplice!<br/>Il programma legge i dati in entrata e ne memorizza il valore nella variabile <strong>letto</strong>. Dopo controlla se il valore letto (l'ovvio gioco di parole ci dimostra l'importanza dei nomi delle variabili nella programmazione) corrisponde a quello memorizzato nella variabile <strong>stato</strong> (che rappresenta la precedente impostazione del sistema). In questo caso non fa nulla.<br/>In caso contrario deve selezionare il caso specifico e impostare il nuovo valore di <strong>stato</strong> (che sarà il metro di confronto del successivo controllo). Pensiamo al caso in cui impostiamo l'accensione crepuscolare.  L'unica difficoltà in più è quella di leggere il valore della fotoresistenza, controllare se esso supera un valore stabilito e quindi accendere o spegnere il LED.</p>
+<pre>void loop() 
+{
+
+letto = Serial.read();
+
+if ( (letto != spento) &amp;&amp; (letto!=acceso) &amp;&amp; (letto!=crepuscolare) ) letto = stato;
+
+stato = letto ;
+
+switch(letto) {
+
+case acceso:
+
+digitalWrite(ledPin, HIGH);
+
+break;
+
+case spento:
+
+digitalWrite(ledPin, LOW);
+
+break;
+
+case crepuscolare:
+
+luce = analogRead(0);
+if (luce&lt;200) {
+digitalWrite(ledPin, HIGH);
+}
+else {
+digitalWrite(ledPin, LOW); 
+delay(10); 
+
+break;
+
+  }
+ }
+}</pre><p>Siamo pronti per partire. Come possiamo interagire allora con Arduino? Dopo aver caricato il programma, basta cliccare in alto a destra sul pulsate <strong>Monitor seriale</strong>. Si aprirà una finestra all'interno della quale è possibile "parlare con" Arduino.</p>
+<p>Dovrebbe quindi comparire il messaggio impostato nel setup. Ora, poiché qui non siamo maleducati, rispondiamogli con una delle tre lettere che abbiamo impostato l'intestazione, che corrispondono alle azioni stabilite.</p>

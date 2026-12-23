@@ -1,91 +1,28 @@
-"""Run from repository root. Treat Publii's exported HTML as read-only input."""
-from pathlib import Path
+"""Build a static archive from standalone HTML article fragments."""
 from html import escape
-from urllib.parse import unquote, urlsplit, urlencode
+from pathlib import Path
 from unicodedata import normalize
-from bs4 import BeautifulSoup
-import shutil
 import json
-import re
+import shutil
+from bs4 import BeautifulSoup
+from check import validate
 
 out = Path('dist')
 out.mkdir(exist_ok=True)
-shutil.copytree('archive/static', out/'static', dirs_exist_ok=True)
-shutil.copyfile('CNAME', out/'CNAME')
+shutil.copytree('archive/static',out/'static',dirs_exist_ok=True)
+for source in Path('media').rglob('*'):
+    if source.is_file():
+        dest = out/normalize('NFC',str(source))
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source,dest)
+shutil.copyfile('CNAME',out/'CNAME')
 (out/'.nojekyll').touch()
 domain = Path('CNAME').read_text().strip()
-skip = {'about','search','collabora','404','privacy-policy','informativa-sulluso-dei-cookie','index'}
-files = {p.name for p in Path('.').glob('*.html') if p.stem not in skip}
-images = {}
-for p in Path('media/posts').glob('*/*'):
-    if p.is_file():
-        images.setdefault(p.name, []).append(p)
-
-def link(url):
-    u = urlsplit(url)
-    if u.hostname in (domain, 'www.'+domain):
-        name = normalize('NFC',unquote(u.path.strip('/')))
-        source = Path(name)
-        if not source.exists():
-            source = Path(normalize('NFD',name))
-        if name.startswith('media/') and '..' not in name and source.is_file():
-            dest = out/name
-            if not dest.exists():
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(source,dest)
-            return name
-        if name in files or name == 'about.html':
-            return name
-        return 'index.html#archivio'
-    if u.scheme in ('https','http','mailto','') and not u.netloc.startswith('C:'):
-        return url
-    return ''
-
-def clean(entry):
-    for node in entry.select('script,style,ins,form,object,embed'):
-        node.decompose()
-    for node in entry.find_all(True):
-        attrs = node.attrs
-        node.attrs = {k:v for k,v in attrs.items() if k in ('alt','id','colspan','rowspan')}
-        if node.name == 'a':
-            node['href'] = link(attrs.get('href',''))
-            if node['href']=='visionetica.chez.com/':
-                node['href']='https://visionetica.chez.com/'
-            if node['href'].startswith('L’edificio'):
-                del node['href']
-        if node.name == 'iframe':
-            node.name = 'a'
-            node['href'] = link(attrs.get('src',''))
-            node.string = 'Apri il contenuto originale ↗'
-        if node.name == 'img':
-            src = attrs.get('src','')
-            path = link(src)
-            if not path.startswith('media/'):
-                for candidate in reversed(attrs.get('srcset','').split(',')):
-                    if candidate.strip():
-                        path = link(candidate.strip().split()[0])
-                        if path.startswith('media/'):
-                            break
-            if not path.startswith('media/'):
-                filename = unquote(src.split('/')[-1])
-                matches = [p for p in images.get(filename,[]) if p.parent.name == post_id]
-                if not matches and post_id and filename:
-                    matches = [p for p in (Path('media/posts')/post_id).glob('*')
-                               if re.sub(r'-\d+x\d+(?=\.)','',p.name)==filename]
-                if len(matches)==1:
-                    path = link('https://'+domain+'/'+str(matches[0]))
-                elif path.startswith(('http://','https://')):
-                    node.name='a'
-                    node['href']=path
-                    node.string='Apri l’immagine originale ↗'
-                    continue
-                else:
-                    node.replace_with('['+(attrs.get('alt') or 'Immagine non disponibile nell’archivio')+']')
-                    continue
-            node['src'],node['loading'] = path,'lazy'
-    return entry.decode_contents()
-
-atom = link('https://'+domain+'/media/website/login.png')
+catalog = json.loads(Path('archive/catalog.json').read_text())
+files = {p.name for p in Path('articles').glob('*.html')}
+if files != set(catalog):
+    raise ValueError('Article files and archive/catalog.json disagree')
+atom = 'media/website/login.png'
 icons = f'<link rel="icon" type="image/png" sizes="300x300" href="/{atom}"><link rel="apple-touch-icon" href="/{atom}">'
 def page(name,title,main):
     (out/name).write_text(f'''<!doctype html><html lang="it"><meta charset="utf-8">
@@ -100,26 +37,18 @@ def page(name,title,main):
 <script src="static/random.js"></script></body></html>''')
 
 posts = {}
-filters = {}
-for name in sorted(files):
-    soup = BeautifulSoup(Path(name).read_text(),'html.parser')
-    article = soup.select_one('article.post')
-    title = escape(article.h1.get_text(strip=True))
-    category = escape(article.select_one('header a').get_text(strip=True))
-    author = escape(article.select_one('a[href*="authors/"]').get_text(strip=True))
-    for anchor,key in [(article.select_one('header a'),'topic'),(article.select_one('a[href*="authors/"]'),'q')]:
-        filters[urlsplit(anchor['href']).path.strip('/')] = urlencode({key:anchor.get_text(strip=True)})
-    image = article.select_one('.hero img')
-    cover = link(image['src']) if image else ''
-    post_id = cover.split('/')[2] if cover.startswith('media/posts/') else ''
-    entry = article.select_one('.post__entry')
+for name, info in catalog.items():
+    title, category, author = (escape(info[k]) for k in ('title','category','author'))
+    cover = info['cover']
+    body = (Path('articles')/name).read_text()
+    entry = BeautifulSoup(body,'html.parser')
     minutes = max(1,round(len(entry.get_text(' ',strip=True).split())/220))
     meta = f'<small>{category}</small> <span>· &nbsp;{minutes} min</span>'
     posts[name] = title,author,category,cover,meta
     picture = f'<img class="cover" alt="" src="{escape(cover)}">' if cover else ''
     page(name,title,f'''<article><a class="back" href="index.html#archivio">← Archivio gratuito</a>
     <h1>{title}</h1><div>{meta} &nbsp; · &nbsp; {author}</div>{picture}
-    <div class="body">{clean(entry)}</div></article>''')
+    <div class="body">{body}</div></article>''')
 
 def feature(prefix):
     name = next(n for n in files if n.startswith(prefix))
@@ -133,7 +62,10 @@ page('index.html','Archivio gratuito',f'''
 <section class="intro"><div><h1>Fisici Senza<br>Palestra<em>.</em></h1>
 <p>Dal 2013 abbiamo raccontato la scienza con parole semplici. Il progetto si è concluso, ma i suoi <strong>{len(posts)} articoli</strong> restano qui, gratuiti e senza pubblicità.</p>
 <a class="cta" href="#archivio">Esplora l’archivio &nbsp; ↓</a></div>
-<img class="orbit" alt="" src="static/orbit.svg"></section>
+<div class="orbit"><img alt="" src="static/orbit.svg">
+<button type="button" class="moon" hidden aria-label="Ruota la Luna. Trascina, tocca o usa le frecce. Home per ripristinare."><canvas></canvas></button>
+<img class="foreground" alt="" src="static/front.svg"></div></section>
+<script src="static/moon.js" defer></script>
 <section><div class="heading"><h2>Da dove iniziare</h2><a href="#archivio">Tutti gli articoli &nbsp;↘</a></div>
 <div class="picks">{feature('a-spasso-con')}{feature('chi-ricerca')}{feature('la-materia-cav')}</div></section>
 <section id="archivio"><h2>Archivio <span id="count">{len(posts)}</span></h2>
@@ -152,23 +84,14 @@ document.querySelector('.random').onclick=e=>{
  const other=pages.filter(n=>!location.pathname.endsWith('/'+n));
  location.href=other[Math.floor(Math.random()*other.length)];
 };''')
-assert len(posts)==173
-for old in [*Path('.').glob('*/**/index.html'), Path('search.html'), Path('collabora.html'),
-            Path('privacy-policy.html'),Path('informativa-sulluso-dei-cookie.html')]:
-    if old.parts[0] in {'dist','archive'} or old.parts[0].startswith('.'):
-        continue
-    section = re.sub(r'(^|/)page/\d+$','',str(old.parent))
-    query = '?'+filters[section] if section in filters else ''
-    url = '/index.html'+query+'#archivio'
-    dest = out/old
+for route,url in json.loads(Path('archive/redirects.json').read_text()).items():
+    dest = out/route
+    if dest.is_absolute() or '..' in dest.parts or route in files:
+        raise ValueError(route)
+    url = escape(url)
     dest.parent.mkdir(parents=True,exist_ok=True)
     dest.write_text(f'<!doctype html><html lang="it"><meta charset="utf-8">{icons}<title>Archivio</title><meta http-equiv="refresh" content="0;url={url}"><a href="{url}">Archivio gratuito</a></html>')
 (out/'404.html').write_text(f'<!doctype html><html lang="it"><meta charset="utf-8">{icons}<meta name="viewport" content="width=device-width,initial-scale=1"><title>Pagina non trovata</title><link rel="stylesheet" href="/static/site.css"><article><h1>Pagina non trovata</h1><a href="/#archivio">Cerca nell’archivio →</a></article></html>')
 (out/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+
     ''.join(f'<url><loc>https://{domain}/{name}</loc></url>' for name in ['', 'about.html',*sorted(files)])+'</urlset>')
-for path in out.glob('*.html'):
-    html = path.read_text()
-    assert not re.search(r'adsbygoogle|googlesyndication|google-analytics|googletagmanager|file://',html),path
-    for tag in BeautifulSoup(html,'html.parser').select('[src]'):
-        assert (out/unquote(tag['src'])).is_file(),(path,tag['src'])
-print(len(posts),'articles')
+validate(out, files)
