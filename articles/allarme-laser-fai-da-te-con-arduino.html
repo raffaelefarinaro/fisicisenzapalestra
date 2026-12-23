@@ -1,0 +1,78 @@
+<p>Billy non mi dire che non hai mai visto quegli impianti laser di cui sono pieni tutti i film che riguardano anche solo lontanamente delle rapine di qualsiasi tipo. Ad ogni modo, questo video (oltre ad essere tratto da un fantastico film) ti rinfrescherà la memoria:</p>
+<figure><a href="https://www.youtube.com/embed/1_vfXQ71n0E">Apri il contenuto originale ↗</a></figure><p>Anche se in versione molto ridotta è senza tutto quel movimento, oggi andremo a ricreare uno strumento dalle stesse funzionalità (anche se il principio di funzionamento è diversissimo).</p>
+<h2>Occorrente</h2><p>Abbiamo bisogno, oltre all'Arduino e alla millefori, di:</p>
+<ul><li>un led rosso ed uno verde</li><li>un <a href="http://www.ebay.it/itm/2PCS-Miniature-Electronic-Buzzer-5V-for-Arduino-/221490558025?pt=Automazione_domestica&amp;hash=item3391ddb449">buzzer</a></li><li>un pulsante/bottone</li><li>un laser</li><li>un <a href="http://www.ebay.it/itm/321458143026?ssPageName=STRK:MEWNX:IT&amp;_trksid=p3984.m1439.l2649">fotoresistore</a></li></ul><p>Tutto è acquistabile online per una spesa complessiva di meno di cinque euro, un prezzo più che accettabile.</p>
+<h2>Il codice</h2><p>Bisogna ora dire ad Arduino cosa fare. Per prima cosa ho deciso di utilizzare un pulsante che mi permetta di scegliere se il sistema è acceso o spento, e conseguentemente accendere il led rosso o quello verde. Per fare questo dobbiamo scrivere qualcosa come il codice:</p>
+<pre>const int rosso = 9;
+const int verde = 8;
+const int pulsante = 7;
+int stato=0; // All'inizio il sistema è spento.
+int val=0; // Memorizza il valore dello stato tra un ciclo e l'altro
+void setup() {
+ pinMode(verde, OUTPUT); // Inizializzo l'uscita dei pin verdi.
+ pinMode(rosso, OUTPUT); // Inizializzo l'uscita dei pin rossi.
+ pinMode(pulsante, INPUT); // Inizializzo l'uscita dei pin del pulsante
+}
+ void loop() {
+val = digitalRead(pulsante); // Leggo lo stato del segnale
+ delay(10);
+ if (val == HIGH) { // E' un trucchetto per conservare il
+ stato = 1 - stato; // valore della scelta fatta col pulsante.
+ }
+ if (stato == HIGH) { // Se ho premuto il pulsante accendo il sistema
+ digitalWrite(rosso, LOW);
+ digitalWrite(verde, HIGH);
+ else { // Se non ho premuto il pulsante accendo il red rosso
+ digitalWrite(verde, LOW);
+ digitalWrite(rosso, HIGH);
+ }
+ }</pre><p>In questo modo abbiamo un programma che ci permette, tramite la pressione di un pulsante, di scegliere tra due «stati» del sistema, che per noi saranno acceso e spento. Andiamo ora quindi a dettagliare cosa deve fare il sistema quando viene acceso: bisogna far sì che il laser si accenda e che il fotoresistore, in caso di mancanza di luce (che gli forniremo puntando il laser contro lo stesso) faccia suonare il buzzer come se fosse scattato l'allarme. Per fare questo, implementiamo il nuovo codice (Listing 2.)</p>
+<pre>// Definiamo delle costanti per semplificare il linguaggio:
+const int giallo = 11; 
+const int rosso = 9; 
+const int verde = 8; 
+const int pulsante = 7; 
+const int transistor = 5; 
+int stato=0; // All'inizio il sistema è spento. 
+int val=0; // Memorizza il valore dello stato tra un ciclo e l'altro 
+int luce;
+void setup() {
+pinMode(verde, OUTPUT); // Inizializzo l'uscita dei pin verdi. 
+ pinMode(rosso, OUTPUT); // Inizializzo l'uscita dei pin rossi. 
+ pinMode(pulsante, INPUT); // Inizializzo l'uscita dei pin del pulsante 
+ pinMode(transistor, OUTPUT); 
+ pinMode(A0,INPUT);
+}
+ 
+ void loop() { 
+ val = digitalRead(pulsante); // Leggo lo stato del segnale (se o cliccato o no) 
+ delay(10); 
+ 
+ if (val == HIGH) { // E' un trucchetto per conservare il valore 
+ stato = 1 - stato; // della scelta fatta col pulsante. 
+ } 
+ 
+ if (stato == HIGH) { // Se ho premuto il pulsante accendo il sistema 
+ digitalWrite(rosso, LOW); 
+ digitalWrite(verde, HIGH); 
+ digitalWrite(transistor, 1); 
+ luce = analogRead(A0); 
+ 
+ if (luce&lt;100) { 
+ tone(3, 440); 
+ }
+ 
+ else noTone(3); // Da eliminare nel caso spiegato nel paragrafo "All'opera" 
+ } 
+ 
+ else { // Se non ho premuto il pulsante accendo il red rosso 
+ noTone(3); 
+ digitalWrite(verde, LOW); 
+ digitalWrite(rosso, HIGH); 
+ digitalWrite(transistor, 0); 
+ } 
+}</pre><h2><span>Il circuito</span></h2><p>Se avete capito il codice (e non è molto difficile dato che l'ho riempito di commenti) vi sarete già fatti un'idea di come assemblare il tutto. A scanso di equivoci io ho dato il mio circuito (da prendere con le pinze perchè fatto in notte inoltrata):</p>
+<figure><a href="media/posts/86/jjj.png"><img alt="jjj" loading="lazy" src="media/posts/86/jjj.png"/></a></figure><p></p>
+<h2>All'opera!</h2><figure><a href="https://www.youtube.com/embed/9_bgkiAvchY">Apri il contenuto originale ↗</a></figure><p>Nella prova il sistema era collegato ad un computer ed ho dovuto utilizzare uno specchio per far sì che il laser colpisse il fotodiodo. In realtà, avendo la possibilità di saldare o semplicemente collegare dei fili più lunghi è possibile rimuovere il problema dello specchio e utilizzando l'alimentazione esterna avere un vero e proprio sistema di allarme.</p>
+<p><strong>PS</strong>: per comodità nel progetto ho fatto in modo che «l'allarme» si spenga quando il laser torni ad incidere sul fotodiodo. Questa scelta non è molto coerente con un impianto di allarme, ma visto che dovevo fare delle prove in casa (dove non abito da solo) per la salvaguardia del clima pacifico ho impostato questa cosa. Per modificare questa opzione basta eliminare il <em><strong>noTone(3)</strong></em> che ho commentato (sì lo so sono troppo buono).</p>
+<p>Buona fortuna Billy!</p>
