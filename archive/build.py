@@ -86,9 +86,12 @@ def clean(entry):
     return entry.decode_contents()
 
 logo = link('https://'+domain+'/media/website/bitmap.png')
+atom = link('https://'+domain+'/media/website/login.png')
+icons = f'<link rel="icon" type="image/png" sizes="300x300" href="/{atom}"><link rel="apple-touch-icon" href="/{atom}">'
 def page(name,title,main):
     (out/name).write_text(f'''<!doctype html><html lang="it"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+{icons}
 <title>{title} · Fisici Senza Palestra</title><link rel="stylesheet" href="static/site.css">
 <body><header><a class="brand" href="index.html"><img src="{logo}" alt="Fisici Senza Palestra" width="300" height="86"></a>
 <nav><a href="index.html#archivio">Archivio</a><a href="about.html">Il progetto</a>
@@ -159,8 +162,8 @@ for old in [*Path('.').glob('*/**/index.html'), Path('search.html'), Path('colla
     url = '/index.html'+query+'#archivio'
     dest = out/old
     dest.parent.mkdir(parents=True,exist_ok=True)
-    dest.write_text(f'<!doctype html><html lang="it"><meta charset="utf-8"><title>Archivio</title><meta http-equiv="refresh" content="0;url={url}"><a href="{url}">Archivio gratuito</a></html>')
-(out/'404.html').write_text('<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pagina non trovata</title><link rel="stylesheet" href="/static/site.css"><article><h1>Pagina non trovata</h1><a href="/#archivio">Cerca nell’archivio →</a></article></html>')
+    dest.write_text(f'<!doctype html><html lang="it"><meta charset="utf-8">{icons}<title>Archivio</title><meta http-equiv="refresh" content="0;url={url}"><a href="{url}">Archivio gratuito</a></html>')
+(out/'404.html').write_text(f'<!doctype html><html lang="it"><meta charset="utf-8">{icons}<meta name="viewport" content="width=device-width,initial-scale=1"><title>Pagina non trovata</title><link rel="stylesheet" href="/static/site.css"><article><h1>Pagina non trovata</h1><a href="/#archivio">Cerca nell’archivio →</a></article></html>')
 (out/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+
     ''.join(f'<url><loc>https://{domain}/{name}</loc></url>' for name in ['', 'about.html',*sorted(files)])+'</urlset>')
 for path in out.glob('*.html'):
