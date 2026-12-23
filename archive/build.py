@@ -64,8 +64,10 @@ page('index.html','Archivio gratuito',f'''
 <a class="cta" href="#archivio">Esplora l’archivio &nbsp; ↓</a></div>
 <div class="orbit"><img alt="" src="static/orbit.svg">
 <button type="button" class="moon" hidden aria-label="Ruota la Luna. Trascina, tocca o usa le frecce. Home per ripristinare."><canvas></canvas></button>
-<img class="foreground" alt="" src="static/front.svg"></div></section>
+<img class="foreground" alt="" src="static/front.svg">
+<button type="button" class="electron" disabled aria-label="Fai girare l’atomo. Tocca, trascina o usa le frecce. Home per ripristinare."></button></div></section>
 <script src="static/moon.js" defer></script>
+<script src="static/atom.js" defer></script>
 <section><div class="heading"><h2>Da dove iniziare</h2><a href="#archivio">Tutti gli articoli &nbsp;↘</a></div>
 <div class="picks">{feature('a-spasso-con')}{feature('chi-ricerca')}{feature('la-materia-cav')}</div></section>
 <section id="archivio"><h2>Archivio <span id="count">{len(posts)}</span></h2>

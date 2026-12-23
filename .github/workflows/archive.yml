@@ -18,6 +18,7 @@ jobs:
           python-version: '3.12'
       - run: pip install -r archive/requirements.txt
       - run: node --check archive/static/moon.js
+      - run: node --check archive/static/atom.js
       - run: python archive/build.py
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/master'
