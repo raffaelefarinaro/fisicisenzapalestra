@@ -1,7 +1,7 @@
 <p>Billy non mi dire che non hai mai visto quegli impianti laser di cui sono pieni tutti i film che riguardano anche solo lontanamente delle rapine di qualsiasi tipo. Ad ogni modo, questo video (oltre ad essere tratto da un fantastico film) ti rinfrescherà la memoria:</p>
 <figure><a href="https://www.youtube.com/embed/1_vfXQ71n0E">Apri il contenuto originale ↗</a></figure><p>Anche se in versione molto ridotta è senza tutto quel movimento, oggi andremo a ricreare uno strumento dalle stesse funzionalità (anche se il principio di funzionamento è diversissimo).</p>
 <h2>Occorrente</h2><p>Abbiamo bisogno, oltre all'Arduino e alla millefori, di:</p>
-<ul><li>un led rosso ed uno verde</li><li>un <a href="http://www.ebay.it/itm/2PCS-Miniature-Electronic-Buzzer-5V-for-Arduino-/221490558025?pt=Automazione_domestica&amp;hash=item3391ddb449">buzzer</a></li><li>un pulsante/bottone</li><li>un laser</li><li>un <a href="http://www.ebay.it/itm/321458143026?ssPageName=STRK:MEWNX:IT&amp;_trksid=p3984.m1439.l2649">fotoresistore</a></li></ul><p>Tutto è acquistabile online per una spesa complessiva di meno di cinque euro, un prezzo più che accettabile.</p>
+<ul><li>un led rosso ed uno verde</li><li>un buzzer</li><li>un pulsante/bottone</li><li>un laser</li><li>un <a href="http://www.ebay.it/itm/321458143026?ssPageName=STRK:MEWNX:IT&amp;_trksid=p3984.m1439.l2649">fotoresistore</a></li></ul><p>Tutto è acquistabile online per una spesa complessiva di meno di cinque euro, un prezzo più che accettabile.</p>
 <h2>Il codice</h2><p>Bisogna ora dire ad Arduino cosa fare. Per prima cosa ho deciso di utilizzare un pulsante che mi permetta di scegliere se il sistema è acceso o spento, e conseguentemente accendere il led rosso o quello verde. Per fare questo dobbiamo scrivere qualcosa come il codice:</p>
 <pre>const int rosso = 9;
 const int verde = 8;
@@ -72,7 +72,7 @@ pinMode(verde, OUTPUT); // Inizializzo l'uscita dei pin verdi.
  digitalWrite(transistor, 0); 
  } 
 }</pre><h2><span>Il circuito</span></h2><p>Se avete capito il codice (e non è molto difficile dato che l'ho riempito di commenti) vi sarete già fatti un'idea di come assemblare il tutto. A scanso di equivoci io ho dato il mio circuito (da prendere con le pinze perchè fatto in notte inoltrata):</p>
-<figure><a href="media/posts/86/jjj.png"><img alt="jjj" loading="lazy" src="media/posts/86/jjj.png"/></a></figure><p></p>
+<figure><a href="media/posts/86/jjj.png"><img alt="jjj" loading="lazy" src="media/posts/86/jjj.png"/></a></figure>
 <h2>All'opera!</h2><figure><a href="https://www.youtube.com/embed/9_bgkiAvchY">Apri il contenuto originale ↗</a></figure><p>Nella prova il sistema era collegato ad un computer ed ho dovuto utilizzare uno specchio per far sì che il laser colpisse il fotodiodo. In realtà, avendo la possibilità di saldare o semplicemente collegare dei fili più lunghi è possibile rimuovere il problema dello specchio e utilizzando l'alimentazione esterna avere un vero e proprio sistema di allarme.</p>
 <p><strong>PS</strong>: per comodità nel progetto ho fatto in modo che «l'allarme» si spenga quando il laser torni ad incidere sul fotodiodo. Questa scelta non è molto coerente con un impianto di allarme, ma visto che dovevo fare delle prove in casa (dove non abito da solo) per la salvaguardia del clima pacifico ho impostato questa cosa. Per modificare questa opzione basta eliminare il <em><strong>noTone(3)</strong></em> che ho commentato (sì lo so sono troppo buono).</p>
 <p>Buona fortuna Billy!</p>
