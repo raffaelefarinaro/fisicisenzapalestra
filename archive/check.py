@@ -14,12 +14,24 @@ def validate(root, files):
     ids = {}
     assets = set()
     articles = set()
+    base = 'https://' + (root/'CNAME').read_text().strip() + '/'
+    expected = {base, base+'about.html', *(base+n for n in files)}
+    locations = [loc.text for loc in ET.parse(root/'sitemap.xml').iterfind('.//{*}loc')]
+    if set(locations) != expected or len(locations) != len(expected):
+        errors.append('Sitemap differs from canonical inventory')
     for path in root.rglob('*.html'):
         route = path.relative_to(root).as_posix()
         html = path.read_text()
         if re.search(r'adsbygoogle|googlesyndication|google-analytics|googletagmanager|file://', html):
             errors.append(f'{route}: obsolete script or local URL')
         soup = BeautifulSoup(html, 'html.parser')
+        if route != '404.html':
+            refresh = soup.select_one('meta[http-equiv="refresh"]')
+            dest = urlsplit(refresh['content'].split('url=',1)[1]).path.lstrip('/') if refresh else route
+            target_url = base + ('' if dest == 'index.html' else dest)
+            tags = soup.select('link[rel="canonical"]')
+            if target_url not in expected or [t.get('href') for t in tags] != [target_url]:
+                errors.append(f'{route}: invalid canonical destination')
         ids[route] = {node['id'] for node in soup.select('[id]')}
         if route in files:
             articles.add(route)
@@ -30,7 +42,7 @@ def validate(root, files):
                 errors.append(f'{route}: unresolved reference or embedded script')
             if soup.select_one('.body .lost,.body .missing') or '[Contenuto originale non disponibile]' in html:
                 errors.append(f'{route}: unavailable content placeholder')
-        for tag in soup.select('a, [src], link[href]'):
+        for tag in soup.select('a, [src], link[href]:not([rel="canonical"])'):
             raw = tag.get('src', tag.get('href','')).strip()
             target = urlsplit(raw)
             if not raw or target.scheme not in ('', 'https', 'http', 'mailto'):

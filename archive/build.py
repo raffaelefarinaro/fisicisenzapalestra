@@ -1,6 +1,7 @@
 """Build a static archive from standalone HTML article fragments."""
 from html import escape
 from pathlib import Path
+from urllib.parse import urlsplit
 from unicodedata import normalize
 import json
 import shutil
@@ -24,9 +25,14 @@ if files != set(catalog):
     raise ValueError('Article files and archive/catalog.json disagree')
 atom = 'media/website/login.png'
 icons = f'<link rel="icon" type="image/png" sizes="300x300" href="/{atom}"><link rel="apple-touch-icon" href="/{atom}">'
+def canonical(name):
+    path = urlsplit(name).path.lstrip('/')
+    return f'https://{domain}/' + ('' if path == 'index.html' else path)
+
 def page(name,title,main):
     (out/name).write_text(f'''<!doctype html><html lang="it"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="{escape(canonical(name))}">
 {icons}
 <title>{title} · Fisici Senza Palestra</title><link rel="stylesheet" href="static/site.css">
 <body><header>
@@ -90,10 +96,11 @@ for route,url in json.loads(Path('archive/redirects.json').read_text()).items():
     dest = out/route
     if dest.is_absolute() or '..' in dest.parts or route in files:
         raise ValueError(route)
+    target = escape(canonical(url))
     url = escape(url)
     dest.parent.mkdir(parents=True,exist_ok=True)
-    dest.write_text(f'<!doctype html><html lang="it"><meta charset="utf-8">{icons}<title>Archivio</title><meta http-equiv="refresh" content="0;url={url}"><a href="{url}">Archivio gratuito</a></html>')
+    dest.write_text(f'<!doctype html><html lang="it"><meta charset="utf-8">{icons}<link rel="canonical" href="{target}"><title>Archivio</title><meta http-equiv="refresh" content="0;url={url}"><a href="{url}">Archivio gratuito</a></html>')
 (out/'404.html').write_text(f'<!doctype html><html lang="it"><meta charset="utf-8">{icons}<meta name="viewport" content="width=device-width,initial-scale=1"><title>Pagina non trovata</title><link rel="stylesheet" href="/static/site.css"><article><h1>Pagina non trovata</h1><a href="/#archivio">Cerca nell’archivio →</a></article></html>')
 (out/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+
-    ''.join(f'<url><loc>https://{domain}/{name}</loc></url>' for name in ['', 'about.html',*sorted(files)])+'</urlset>')
+    ''.join(f'<url><loc>{canonical(name)}</loc></url>' for name in ['index.html', 'about.html',*sorted(files)])+'</urlset>')
 validate(out, files)
